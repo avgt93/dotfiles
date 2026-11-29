@@ -1,21 +1,58 @@
 #!/usr/bin/env bash
 
+ROOT_DIRS=("$HOME/all/vortex-plugins/vtx" "$HOME/all/kanban")
+
+list_dirs() {
+  local dir="$1"
+  if [[ -z "$dir" ]]; then
+    for root in "${ROOT_DIRS[@]}"; do
+      find "$root" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort
+    done
+  else
+    find "$dir" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort
+  fi
+}
+
 if [[ $# -eq 1 ]]; then
-    selected=$1
+  selected=$1
 else
-    selected=$(find ~/all/ -mindepth 1 -maxdepth 2 -type d | fzf)
+  current_dir=""
+  while true; do
+    prompt="${current_dir:-kanban + vortex-plugins}> "
+    out=$(list_dirs "$current_dir" | fzf \
+      --expect=left,right \
+      --prompt="$prompt" \
+      --header="Enter: open nvim | →: into dir | ←: back")
+    rc=$?
+    if [[ $rc -ne 0 ]]; then
+      exit 0
+    fi
+
+    key=$(sed -n '1p' <<< "$out")
+    sel=$(sed -n '2p' <<< "$out")
+
+    if [[ "$key" == "right" ]]; then
+      if [[ -n "$sel" && -d "$sel" ]] && [[ -n "$(find "$sel" -mindepth 1 -maxdepth 1 -type d -print -quit 2>/dev/null)" ]]; then
+        current_dir="$sel"
+      fi
+    elif [[ "$key" == "left" ]]; then
+      if [[ -n "$current_dir" ]]; then
+        parent=$(dirname "$current_dir")
+        if [[ "$parent" == "$HOME/all/kanban" || "$parent" == "$HOME/all/vortex-plugins/vtx" ]]; then
+          current_dir=""
+        else
+          current_dir="$parent"
+        fi
+      fi
+    else
+      selected="$sel"
+      break
+    fi
+  done
 fi
 
-if [[ -z $selected ]]; then
-    exit 0
+if [[ -z "$selected" || ! -d "$selected" ]]; then
+  exit 0
 fi
 
-selected_name=$(basename "$selected" | tr . _)
-
-tmux has-session -t $selected_name > /dev/null 2>&1 
-if [ $? ]
-then
-  command tmux new-session -d -s $selected_name -c $selected > /dev/null 2>&1
-fi
-
-tmux attach -t $selected_name
+cd "$selected" && exec nvim

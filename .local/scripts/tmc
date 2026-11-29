@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
 
-if ! tmux -u has-session -t "$1" > /dev/null 2>&1; then
-  command tmux -u new-session -d -s "$1" /opt/homebrew/bin/fish -l > /dev/null 2>&1
+session="${1:?Usage: tmc <session>}"
+shell_bin=$(command -v fish || echo "${SHELL:-/bin/zsh}")
+
+if ! tmux -u has-session -t "$session" > /dev/null 2>&1; then
+  command tmux -u new-session -d -s "$session" "$shell_bin" -l > /dev/null 2>&1
 fi
 
-tmux -u attach -t "$1"
+exec tmux -u attach -t "$session"

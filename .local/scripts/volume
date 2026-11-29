@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-
+command -v amixer >/dev/null 2>&1 || exit 0
 vol="$(amixer get Master | tail -n1 | sed -r 's/.*\[(.*)%\].*/\1/')"
 echo "${vol}% volume "

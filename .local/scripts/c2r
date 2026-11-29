@@ -1,3 +1,11 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-xclip -o -sel clip | tr -d '\n' | sed 's/\\//g' | uncurl | xclip -sel clip
+if command -v pbpaste >/dev/null 2>&1 && command -v pbcopy >/dev/null 2>&1; then
+  pbpaste | tr -d '\n' | sed 's/\\//g' | uncurl | pbcopy
+elif command -v xclip >/dev/null 2>&1; then
+  xclip -o -sel clip | tr -d '\n' | sed 's/\\//g' | uncurl | xclip -sel clip
+else
+  echo "c2r: no clipboard tool found (pbcopy/pbpaste or xclip)" >&2
+  exit 1
+fi

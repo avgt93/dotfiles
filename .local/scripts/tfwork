@@ -1,2 +1,3 @@
 #!/usr/bin/env bash
+command -v lspci >/dev/null 2>&1 || exit 0
 for pcidev in $(lspci -D|grep 'VGA compatible controller: NVIDIA'|sed -e 's/[[:space:]].*//'); do echo 0 > /sys/bus/pci/devices/${pcidev}/numa_node; done

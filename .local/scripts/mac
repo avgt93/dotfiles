@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
+[[ "$(uname -s)" == "Linux" ]] || { echo "mac: Linux only" >&2; exit 1; }
 
-if [ "$EUID" -ne 0 ]
-  then echo "Please run as root"
-  exit
+if [[ "$EUID" -ne 0 ]]; then
+  echo "Please run as root" >&2
+  exit 1
 fi
 
-echo -n "Enter Password:"
-read -s password
+read -rsp "Enter Password: " password
+echo
 
-echo "//mac/Documents /home/daze/MacDocuments/ cifs username=daze,password=$password,guest,uid=daze,iocharset=utf8,file_mode=0666,dir_mode=0666,noperm 0 0" >> /etc/fstab
-mount -a
-sed -i '$d' /etc/fstab
+mount -t cifs //mac/Documents /home/daze/MacDocuments/ \
+  -o "username=daze,password=$password,guest,uid=daze,iocharset=utf8,file_mode=0666,dir_mode=0666,noperm"

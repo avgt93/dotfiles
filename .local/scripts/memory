@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-
+command -v free >/dev/null 2>&1 || exit 0
 mem="$(free -h | awk '/^Mem:/ {print $3 "/" $2}')"
 echo -e "$mem RAM "

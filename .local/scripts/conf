@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 
 if [[ -z $1 ]]; then
-    options=("yabai" "scratchpad" "gcli" "zsh" "tmux" "bash" "fish" "alacritty" "neovim" "installscript" "vifm" "xinitrc" "rofi" "picom" "leftwm" "shkd" "theme" "scripts" "conf" "opencode" "commit-gen")
+    options=("yabai" "scratchpad" "gcli" "zsh" "tmux" "bash" "fish" "alacritty" "neovim" "installscript" "vifm" "xinitrc" "rofi" "picom" "leftwm" "skhd" "theme" "scripts" "conf" "opencode" "commit-gen")
     selected_option=$(printf '%s\n' "${options[@]}" | fzf)
     if [[ -z $selected_option ]]; then
         exit 0
@@ -28,7 +28,7 @@ case $selected_option in
         command nvim ~/.config/commit-gen/config.yaml 
         ;;
     "zsh" | "z")
-        command nvim ~/.zshrc && source ~/.zshrc
+        command nvim ~/.zshrc
         ;;
     "tmux" | "mux")
         command nvim ~/.config/tmux/tmux.conf
@@ -38,14 +38,14 @@ case $selected_option in
         ;;
     "fish")
         pwd=$(pwd)
-        cd ~/.config/fish && nvim ~/.config/fish/config.fish && cd $pwd
+        cd ~/.config/fish && nvim ~/.config/fish/config.fish && cd "$pwd"
         ;;
     "alacritty" | "ala")
         command nvim ~/.config/alacritty/alacritty.toml
         ;;
     "vim" | "vi" | "nvim" | "neovim")
         pwd=$(pwd)
-        cd ~/.config/nvim && nvim ~/.config/nvim/init.lua && cd $pwd
+        cd ~/.config/nvim && nvim ~/.config/nvim/init.lua && cd "$pwd"
         ;;
     "ins" | "installscript")
         command nvim ~/.config/script/install.sh
@@ -80,7 +80,7 @@ case $selected_option in
         ;;
     "wmtheme" | "theme")
         pwd=$(pwd)
-        cd ~/.config/leftwm && nvim ~/.config/leftwm/themes.toml && cd $pwd
+        cd ~/.config/leftwm && nvim ~/.config/leftwm/themes.toml && cd "$pwd"
         ;;
     *)
         echo "Invalid option: $selected_option"

@@ -1,4 +1,4 @@
 #!/usr/bin/env bash
-
+command -v nvidia-smi >/dev/null 2>&1 || exit 0
 gpuusg="$(nvidia-smi -q -d UTILIZATION | grep Gpu | awk '{print $3}')"
-echo -e "$gpuusg%" 
+echo -e "$gpuusg%"

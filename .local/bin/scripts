@@ -1,0 +1,36 @@
+#!/usr/bin/env bash
+
+SCRIPTS_DIR="$HOME/.local/scripts"
+
+list_scripts() {
+  find "$SCRIPTS_DIR" -maxdepth 1 -type f -perm -u=x -exec basename {} \; 2>/dev/null | sort
+}
+
+if [[ "$1" == "-l" || "$1" == "--list" ]]; then
+  list_scripts
+  exit 0
+fi
+
+if [[ "$1" == "-h" || "$1" == "--help" ]]; then
+  echo "Usage: scripts [name [args...]]"
+  echo "       scripts -l | --list"
+  exit 0
+fi
+
+if [[ $# -eq 0 ]]; then
+  selected=$(list_scripts | fzf \
+    --prompt="scripts> " \
+    --preview="head -n 40 '$SCRIPTS_DIR/{}'" \
+    --header="Enter: run script")
+  [[ -z "$selected" ]] && exit 0
+  exec "$SCRIPTS_DIR/$selected"
+else
+  cmd="$1"
+  shift
+  target="$SCRIPTS_DIR/$cmd"
+  if [[ ! -x "$target" ]]; then
+    echo "scripts: '$cmd' not found or not executable in $SCRIPTS_DIR" >&2
+    exit 1
+  fi
+  exec "$target" "$@"
+fi
